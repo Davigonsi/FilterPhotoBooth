@@ -1,0 +1,85 @@
+================================================================================
+                    PHOTO FILTER BOOTH - PROJECT STRUCTURE
+================================================================================
+
+FilterPhotoBooth/
+│
+├── 📁 src/                          # Source code directory
+│   ├── 🐍 server.py                 # Flask web server (main web app)
+│   ├── 🎨 filter_processor.py       # Filter implementations
+│   ├── 🖥️  photo_filter_app.py      # Desktop GUI application
+│   │
+│   ├── 📁 static/                   # Frontend assets
+│   │   ├── 📜 script.js             # JavaScript (954 lines)
+│   │   └── 🎨 style.css             # Styling (647 lines)
+│   │
+│   ├── 📁 templates/                # HTML templates
+│   │   └── 📄 index.html            # Main interface (185 lines)
+│   │
+│   └── 📁 uploads/                  # Temporary storage
+│       └── .gitkeep                 # Keep directory in git
+│
+├── 📁 assets/                       # Sample images & resources
+│   └── 📖 README.md                 # Assets documentation
+│
+├── 📁 screenshots/                  # Application screenshots
+│   └── 📖 README.md                 # Screenshots guide
+│
+├── 🚀 run.py                        # Main entry point
+├── 📖 README.md                     # Project documentation
+├── 📖 WEB_README.md                 # Web app specific docs
+├── 📖 PROJECT_STRUCTURE.md          # Detailed structure guide
+├── 📖 QUICK_START.md                # Quick start guide
+├── 📦 requirements.txt              # Python dependencies
+├── 🚫 .gitignore                    # Git ignore rules
+└── 🔧 git-push.bat                  # Git automation script
+
+================================================================================
+                              KEY FEATURES
+================================================================================
+
+✅ Organized source code in src/ directory
+✅ Separated assets and screenshots
+✅ Created comprehensive documentation
+✅ Added .gitignore for clean repository
+✅ Main entry point (run.py) in root
+✅ All file names preserved (no renaming)
+✅ Clean, professional structure
+
+================================================================================
+                            RUNNING THE APP
+================================================================================
+
+Web Application (Recommended):
+    python run.py
+    → Open http://localhost:5000
+
+Desktop Application:
+    python src/photo_filter_app.py
+    → OpenCV GUI window
+
+================================================================================
+                              FILE COUNTS
+================================================================================
+
+Python Files:     3 (server.py, filter_processor.py, photo_filter_app.py)
+JavaScript Files: 1 (script.js)
+CSS Files:        1 (style.css)
+HTML Files:       1 (index.html)
+Documentation:    5 (README.md, WEB_README.md, PROJECT_STRUCTURE.md, 
+                     QUICK_START.md, STRUCTURE_SUMMARY.txt)
+Config Files:     3 (requirements.txt, .gitignore, git-push.bat)
+
+================================================================================
+                          STRUCTURE BENEFITS
+================================================================================
+
+✓ Professional organization
+✓ Easy to navigate
+✓ Clear separation of concerns
+✓ Ready for version control
+✓ Scalable for future features
+✓ Industry-standard layout
+✓ Documentation included
+
+================================================================================

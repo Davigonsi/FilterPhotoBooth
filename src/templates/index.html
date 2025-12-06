@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo Filter Booth</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎨 Photo Filter Booth</h1>
+            <p class="subtitle">Apply real-time filters to your photos and webcam</p>
+        </header>
+
+        <!-- Mode Selection -->
+        <div class="mode-selector">
+            <button class="mode-btn active" data-mode="upload" onclick="openFileUpload()">
+                📁 Upload Image
+            </button>
+            <button class="mode-btn" id="webcamToggleBtn" data-mode="webcam" onclick="toggleWebcam()">
+                📷 Webcam
+            </button>
+        </div>
+
+        <!-- Upload Mode -->
+        <div id="upload-mode" class="mode-content active">
+            <div class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" id="imageInput" accept="image/*" hidden>
+                    <div class="upload-placeholder">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <p>Click to upload or drag & drop</p>
+                        <span class="file-types">PNG, JPG, GIF, BMP, WEBP (max 16MB)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Webcam Mode -->
+        <div id="webcam-mode" class="mode-content">
+            <div class="webcam-section">
+                <div class="video-container">
+                    <video id="webcam" autoplay playsinline></video>
+                    <canvas id="canvas" hidden></canvas>
+                    <div id="fpsCounter" style="position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.7); color: #0f0; padding: 8px 12px; border-radius: 6px; font-family: monospace; font-size: 14px; font-weight: bold; display: none;">
+                        FPS: <span id="fpsValue">0</span>
+                    </div>
+                    <div id="webcamPlaceholder" class="webcam-placeholder">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                            <circle cx="12" cy="13" r="4"></circle>
+                        </svg>
+                        <p>Starting webcam...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Selection -->
+        <div class="filter-section">
+            <h2>Select Filter</h2>
+            <div id="filterGrid" class="filter-grid">
+                <!-- Filters will be loaded dynamically -->
+            </div>
+        </div>
+
+        <!-- Preview Section -->
+        <div class="preview-section">
+            <h2>Preview</h2>
+            <div class="preview-container">
+                <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Processing...</p>
+                </div>
+                <img id="previewImage" src="" alt="Preview" style="display: none;">
+                <div id="previewPlaceholder" class="preview-placeholder">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    <p>Your filtered image will appear here</p>
+                </div>
+            </div>
+            <div class="preview-actions" id="previewActions" style="display: none;">
+                <button class="btn btn-success" onclick="showSaveDialog()">
+                    💾 Save Image
+                </button>
+                <button class="btn btn-primary" onclick="quickDownload()">
+                    ⬇️ Quick Download
+                </button>
+                <button class="btn btn-info" onclick="showComparisonView()">
+                    🔍 Compare Filters
+                </button>
+                <button class="btn btn-secondary" onclick="resetPreview()">
+                    🔄 Reset
+                </button>
+            </div>
+        </div>
+
+        <!-- Comparison View Section -->
+        <div id="comparisonSection" class="comparison-section" style="display: none;">
+            <div class="comparison-header">
+                <h2>🔍 Side-by-Side Comparison</h2>
+                <button class="btn btn-secondary" onclick="closeComparisonView()">✕ Close</button>
+            </div>
+            <div id="comparisonGrid" class="comparison-grid">
+                <!-- Comparison items will be inserted here dynamically -->
+            </div>
+            <div class="comparison-actions">
+                <button class="btn btn-success" onclick="downloadAllComparisons()">
+                    💾 Download All
+                </button>
+                <button class="btn btn-primary" onclick="downloadComparisonCollage()">
+                    🖼️ Download Collage
+                </button>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        <div id="errorMessage" class="error-message" style="display: none;"></div>
+    </div>
+
+    <!-- Kernel Size Dialog Modal -->
+    <div id="kernelSizeDialog" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔧 Box Blur Settings</h2>
+                <button class="modal-close" onclick="closeKernelDialog()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="kernelSize">Kernel Size:</label>
+                    <input type="range" id="kernelSize" min="3" max="51" step="2" value="5" class="form-range">
+                    <span id="kernelSizeValue">5×5</span>
+                </div>
+                <div class="form-group">
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">
+                        <strong>Tip:</strong> Larger kernel = stronger blur effect
+                    </p>
+                    <ul style="color: var(--text-muted); font-size: 0.85rem; margin-top: 8px;">
+                        <li>3×3 - 7×7: Light blur</li>
+                        <li>9×9 - 15×15: Medium blur</li>
+                        <li>17×17+: Heavy blur</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeKernelDialog()">Cancel</button>
+                <button class="btn btn-success" onclick="applyBoxBlurWithKernel()">✓ Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Save Dialog Modal -->
+    <div id="saveDialog" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>💾 Save Filtered Image</h2>
+                <button class="modal-close" onclick="closeSaveDialog()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="fileName">File Name:</label>
+                    <input type="text" id="fileName" class="form-input" placeholder="my-filtered-image">
+                    <small>File will be saved as: <span id="fileNamePreview">my-filtered-image.jpg</span></small>
+                </div>
+                <div class="form-group">
+                    <label for="fileFormat">Format:</label>
+                    <select id="fileFormat" class="form-input">
+                        <option value="jpg">JPEG (.jpg)</option>
+                        <option value="png">PNG (.png)</option>
+                        <option value="webp">WebP (.webp)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="imageQuality">Quality:</label>
+                    <input type="range" id="imageQuality" min="1" max="100" value="95" class="form-range">
+                    <span id="qualityValue">95%</span>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="addTimestamp" checked>
+                        Add timestamp to filename
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeSaveDialog()">Cancel</button>
+                <button class="btn btn-success" onclick="saveImage()">💾 Save</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Built with Flask, OpenCV, and modern web technologies</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
